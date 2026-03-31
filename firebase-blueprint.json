@@ -1,0 +1,43 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the King Light platform.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique identifier for the user." },
+        "email": { "type": "string", "format": "email", "description": "The user's email address." },
+        "displayName": { "type": "string", "description": "The user's full name." },
+        "role": { "type": "string", "enum": ["client", "admin"], "description": "The user's role." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the user account was created." }
+      },
+      "required": ["uid", "email", "role"]
+    },
+    "ServiceRequest": {
+      "title": "Service Request",
+      "description": "A request for electrical or solar services.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique identifier for the request." },
+        "uid": { "type": "string", "description": "The user who made the request." },
+        "fullName": { "type": "string", "description": "The contact name." },
+        "phone": { "type": "string", "description": "The contact phone number." },
+        "service": { "type": "string", "description": "The type of service requested." },
+        "message": { "type": "string", "description": "Additional details." },
+        "status": { "type": "string", "enum": ["pending", "in-progress", "completed"], "description": "The status of the request." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the request was made." }
+      },
+      "required": ["uid", "fullName", "phone", "service", "status", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents."
+    },
+    "/serviceRequests/{requestId}": {
+      "schema": "ServiceRequest",
+      "description": "Collection of service requests."
+    }
+  }
+}

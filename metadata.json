@@ -1,0 +1,7 @@
+{
+  "name": "KING LIGHT",
+  "description": "Professional electrical installations, maintenance, and sustainable solar energy systems for residential and commercial clients.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
