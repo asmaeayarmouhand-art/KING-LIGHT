@@ -7,7 +7,7 @@ export default function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const location = useLocation();
-  const [authModal, setAuthModal] = useState<{ isOpen: boolean, type: 'login' | 'register' }>({
+  const [authModal, setAuthModal] = useState<{ isOpen: boolean, type: 'login' | 'register' | 'forgot-password' }>({
     isOpen: false,
     type: 'login'
   });
@@ -30,7 +30,7 @@ export default function Navbar() {
     { name: 'Contact', href: isHome ? '#contact' : '/#contact' },
   ];
 
-  const openAuth = (type: 'login' | 'register') => {
+  const openAuth = (type: 'login' | 'register' | 'forgot-password') => {
     setAuthModal({ isOpen: true, type });
     setIsMobileMenuOpen(false);
   };
@@ -125,7 +125,7 @@ export default function Navbar() {
         isOpen={authModal.isOpen}
         type={authModal.type}
         onClose={() => setAuthModal({ ...authModal, isOpen: false })}
-        onSwitch={() => setAuthModal({ ...authModal, type: authModal.type === 'login' ? 'register' : 'login' })}
+        onSwitch={(newType) => setAuthModal({ ...authModal, type: newType })}
       />
     </>
   );

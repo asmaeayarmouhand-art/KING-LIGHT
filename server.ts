@@ -36,6 +36,18 @@ async function startServer() {
     });
   });
 
+  // Placeholder API for Forgot Password
+  app.post("/api/auth/forgot-password", (req, res) => {
+    const { email } = req.body;
+    console.log("Password reset request for:", email);
+    
+    // Here the user can later add SMTP logic to send reset emails
+    res.json({ 
+      success: true, 
+      message: "If an account exists with this email, a password reset link has been sent." 
+    });
+  });
+
   // Vite middleware for development
   if (process.env.NODE_ENV !== "production") {
     const vite = await createViteServer({

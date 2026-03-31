@@ -5,8 +5,8 @@ import { X, Mail, Lock, User, ArrowRight } from 'lucide-react';
 interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
-  type: 'login' | 'register';
-  onSwitch: () => void;
+  type: 'login' | 'register' | 'forgot-password';
+  onSwitch: (newType: 'login' | 'register' | 'forgot-password') => void;
 }
 
 export default function AuthModal({ isOpen, onClose, type, onSwitch }: AuthModalProps) {
@@ -21,8 +21,19 @@ export default function AuthModal({ isOpen, onClose, type, onSwitch }: AuthModal
     setLoading(true);
     setMessage(null);
 
-    const endpoint = type === 'login' ? '/api/auth/login' : '/api/auth/register';
-    const body = type === 'login' ? { email, password } : { email, password, name };
+    let endpoint = '';
+    let body = {};
+
+    if (type === 'login') {
+      endpoint = '/api/auth/login';
+      body = { email, password };
+    } else if (type === 'register') {
+      endpoint = '/api/auth/register';
+      body = { email, password, name };
+    } else if (type === 'forgot-password') {
+      endpoint = '/api/auth/forgot-password';
+      body = { email };
+    }
 
     try {
       const response = await fetch(endpoint, {
@@ -36,7 +47,6 @@ export default function AuthModal({ isOpen, onClose, type, onSwitch }: AuthModal
       if (data.success) {
         setMessage({ type: 'success', text: data.message || 'Success!' });
         if (type === 'login') {
-          // Handle successful login (e.g., store token, redirect)
           setTimeout(() => onClose(), 1500);
         }
       } else {
@@ -47,6 +57,18 @@ export default function AuthModal({ isOpen, onClose, type, onSwitch }: AuthModal
     } finally {
       setLoading(false);
     }
+  };
+
+  const getTitle = () => {
+    if (type === 'login') return 'Welcome Back';
+    if (type === 'register') return 'Create Account';
+    return 'Reset Password';
+  };
+
+  const getSubtitle = () => {
+    if (type === 'login') return 'Enter your credentials to access your account';
+    if (type === 'register') return 'Join King Light for professional solar solutions';
+    return 'Enter your email to receive a password reset link';
   };
 
   return (
@@ -77,12 +99,10 @@ export default function AuthModal({ isOpen, onClose, type, onSwitch }: AuthModal
             <div className="p-10">
               <div className="text-center mb-8">
                 <h2 className="text-3xl font-display font-bold text-primary mb-2">
-                  {type === 'login' ? 'Welcome Back' : 'Create Account'}
+                  {getTitle()}
                 </h2>
                 <p className="text-slate-500">
-                  {type === 'login' 
-                    ? 'Enter your credentials to access your account' 
-                    : 'Join King Light for professional solar solutions'}
+                  {getSubtitle()}
                 </p>
               </div>
 
@@ -127,36 +147,53 @@ export default function AuthModal({ isOpen, onClose, type, onSwitch }: AuthModal
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <label className="text-sm font-bold text-slate-700 ml-1">Password</label>
-                  <div className="relative">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-                    <input 
-                      type="password" 
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
-                    />
+                {type !== 'forgot-password' && (
+                  <div className="space-y-2">
+                    <div className="flex justify-between items-center ml-1">
+                      <label className="text-sm font-bold text-slate-700">Password</label>
+                      {type === 'login' && (
+                        <button 
+                          type="button"
+                          onClick={() => onSwitch('forgot-password')}
+                          className="text-xs text-secondary font-bold hover:underline"
+                        >
+                          Forgot Password?
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                      <input 
+                        type="password" 
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="••••••••"
+                        className="w-full pl-12 pr-4 py-3 rounded-xl border border-slate-200 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all"
+                      />
+                    </div>
                   </div>
-                </div>
+                )}
 
                 <button 
                   type="submit"
                   disabled={loading}
                   className="w-full bg-primary text-white py-4 rounded-xl font-bold text-lg transition-all shadow-lg hover:bg-blue-900 flex items-center justify-center gap-2 disabled:opacity-70"
                 >
-                  {loading ? 'Processing...' : (type === 'login' ? 'Login' : 'Create Account')}
+                  {loading ? 'Processing...' : (
+                    type === 'login' ? 'Login' : 
+                    type === 'register' ? 'Create Account' : 'Send Reset Link'
+                  )}
                   {!loading && <ArrowRight className="w-5 h-5" />}
                 </button>
               </form>
 
               <div className="mt-8 text-center">
                 <p className="text-slate-500">
-                  {type === 'login' ? "Don't have an account?" : "Already have an account?"}
+                  {type === 'login' ? "Don't have an account?" : 
+                   type === 'register' ? "Already have an account?" : "Remember your password?"}
                   <button 
-                    onClick={onSwitch}
+                    onClick={() => onSwitch(type === 'login' ? 'register' : 'login')}
                     className="ml-2 text-secondary font-bold hover:underline"
                   >
                     {type === 'login' ? 'Sign Up' : 'Login'}
